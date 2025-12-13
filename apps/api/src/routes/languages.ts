@@ -1,18 +1,57 @@
 import { Elysia, t } from "elysia";
 import { db } from "../db/index.js";
 import { language } from "../db/schema.js";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 export const languagesRoutes = new Elysia({ prefix: "/languages", tags: ["Languages"] })
-  // Get all languages
-  .get("/", async () => {
-    const languages = await db.select().from(language).all();
-    return languages;
+  // Get all languages with cursor-based pagination
+  .get("/", async ({ query }) => {
+    const limit = query.limit || 50;
+    const cursor = query.cursor;
+
+    let languages;
+    
+    if (cursor) {
+      // Decode cursor (format: "id:timestamp")
+      const [cursorId, cursorTimestamp] = cursor.split(':');
+      
+      languages = await db
+        .select()
+        .from(language)
+        .where(
+          sql`(${language.lastUpdate}, ${language.languageId}) > (${cursorTimestamp}, ${Number(cursorId)})`
+        )
+        .orderBy(language.lastUpdate, language.languageId)
+        .limit(limit)
+        ;
+    } else {
+      languages = await db
+        .select()
+        .from(language)
+        .orderBy(language.lastUpdate, language.languageId)
+        .limit(limit)
+        ;
+    }
+
+    // Generate next cursor from last item
+    const nextCursor = languages.length === limit && languages.length > 0
+      ? `${languages[languages.length - 1].languageId}:${languages[languages.length - 1].lastUpdate}`
+      : null;
+
+    return {
+      data: languages,
+      nextCursor,
+      hasMore: languages.length === limit
+    };
   }, {
+    query: t.Object({
+      limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
+      cursor: t.Optional(t.String())
+    }),
     detail: {
       tags: ["Languages"],
       summary: "Get all languages",
-      description: "Retrieve a list of all available languages"
+      description: "Retrieve a paginated list of languages using cursor-based pagination (id + timestamp)"
     }
   })
 
@@ -24,13 +63,13 @@ export const languagesRoutes = new Elysia({ prefix: "/languages", tags: ["Langua
         .select()
         .from(language)
         .where(eq(language.languageId, id))
-        .get();
+        ;
 
-      if (!result) {
+      if (!result || result.length === 0) {
         throw new Error("Language not found");
       }
 
-      return result;
+      return result[0];
     },
     {
       params: t.Object({
@@ -55,9 +94,10 @@ export const languagesRoutes = new Elysia({ prefix: "/languages", tags: ["Langua
           lastUpdate: new Date().toISOString(),
         })
         .returning()
-        .get();
+        ;
+        ;
 
-      return result;
+      return result[0];
     },
     {
       body: t.Object({
@@ -83,13 +123,14 @@ export const languagesRoutes = new Elysia({ prefix: "/languages", tags: ["Langua
         })
         .where(eq(language.languageId, id))
         .returning()
-        .get();
+        ;
+        ;
 
-      if (!result) {
+      if (!result || result.length === 0) {
         throw new Error("Language not found");
       }
 
-      return result;
+      return result[0];
     },
     {
       params: t.Object({
@@ -114,9 +155,10 @@ export const languagesRoutes = new Elysia({ prefix: "/languages", tags: ["Langua
         .delete(language)
         .where(eq(language.languageId, id))
         .returning()
-        .get();
+        ;
+        ;
 
-      if (!result) {
+      if (!result || result.length === 0) {
         throw new Error("Language not found");
       }
 

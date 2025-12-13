@@ -1,18 +1,55 @@
 import { Elysia, t } from "elysia";
 import { db } from "../db/index.js";
 import { actor } from "../db/schema.js";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 export const actorsRoutes = new Elysia({ prefix: "/actors", tags: ["Actors"] })
-  // Get all actors
-  .get("/", async () => {
-    const actors = await db.select().from(actor).all();
-    return actors;
+  // Get all actors with cursor-based pagination
+  .get("/", async ({ query }) => {
+    const limit = query.limit || 50;
+    const cursor = query.cursor;
+
+    let actors;
+    
+    if (cursor) {
+      // Decode cursor (format: "id:timestamp")
+      const [cursorId, cursorTimestamp] = cursor.split(':');
+      
+      actors = await db
+        .select()
+        .from(actor)
+        .where(
+          sql`(${actor.lastUpdate}, ${actor.actorId}) > (${cursorTimestamp}, ${Number(cursorId)})`
+        )
+        .orderBy(actor.lastUpdate, actor.actorId)
+        .limit(limit);
+    } else {
+      actors = await db
+        .select()
+        .from(actor)
+        .orderBy(actor.lastUpdate, actor.actorId)
+        .limit(limit);
+    }
+
+    // Generate next cursor from last item
+    const nextCursor = actors.length === limit && actors.length > 0
+      ? `${actors[actors.length - 1].actorId}:${actors[actors.length - 1].lastUpdate}`
+      : null;
+
+    return {
+      data: actors,
+      nextCursor,
+      hasMore: actors.length === limit
+    };
   }, {
+    query: t.Object({
+      limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
+      cursor: t.Optional(t.String())
+    }),
     detail: {
       tags: ["Actors"],
       summary: "Get all actors",
-      description: "Retrieve a list of all actors in the database"
+      description: "Retrieve a paginated list of actors using cursor-based pagination (id + timestamp)"
     }
   })
 
@@ -24,13 +61,13 @@ export const actorsRoutes = new Elysia({ prefix: "/actors", tags: ["Actors"] })
         .select()
         .from(actor)
         .where(eq(actor.actorId, id))
-        .get();
+        ;
 
-      if (!result) {
+      if (!result || result.length === 0) {
         throw new Error("Actor not found");
       }
 
-      return result;
+      return result[0];
     },
     {
       params: t.Object({
@@ -56,7 +93,7 @@ export const actorsRoutes = new Elysia({ prefix: "/actors", tags: ["Actors"] })
           lastUpdate: new Date().toISOString(),
         })
         .returning()
-        .get();
+        ;
 
       return result;
     },
@@ -85,7 +122,7 @@ export const actorsRoutes = new Elysia({ prefix: "/actors", tags: ["Actors"] })
         })
         .where(eq(actor.actorId, id))
         .returning()
-        .get();
+        ;
 
       if (!result) {
         throw new Error("Actor not found");
@@ -117,7 +154,7 @@ export const actorsRoutes = new Elysia({ prefix: "/actors", tags: ["Actors"] })
         .delete(actor)
         .where(eq(actor.actorId, id))
         .returning()
-        .get();
+        ;
 
       if (!result) {
         throw new Error("Actor not found");

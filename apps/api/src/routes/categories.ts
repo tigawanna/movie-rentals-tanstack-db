@@ -1,18 +1,57 @@
 import { Elysia, t } from "elysia";
 import { db } from "../db/index.js";
 import { category } from "../db/schema.js";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 export const categoriesRoutes = new Elysia({ prefix: "/categories", tags: ["Categories"] })
-  // Get all categories
-  .get("/", async () => {
-    const categories = await db.select().from(category).all();
-    return categories;
+  // Get all categories with cursor-based pagination
+  .get("/", async ({ query }) => {
+    const limit = query.limit || 50;
+    const cursor = query.cursor;
+
+    let categories;
+    
+    if (cursor) {
+      // Decode cursor (format: "id:timestamp")
+      const [cursorId, cursorTimestamp] = cursor.split(':');
+      
+      categories = await db
+        .select()
+        .from(category)
+        .where(
+          sql`(${category.lastUpdate}, ${category.categoryId}) > (${cursorTimestamp}, ${Number(cursorId)})`
+        )
+        .orderBy(category.lastUpdate, category.categoryId)
+        .limit(limit)
+        ;
+    } else {
+      categories = await db
+        .select()
+        .from(category)
+        .orderBy(category.lastUpdate, category.categoryId)
+        .limit(limit)
+        ;
+    }
+
+    // Generate next cursor from last item
+    const nextCursor = categories.length === limit && categories.length > 0
+      ? `${categories[categories.length - 1].categoryId}:${categories[categories.length - 1].lastUpdate}`
+      : null;
+
+    return {
+      data: categories,
+      nextCursor,
+      hasMore: categories.length === limit
+    };
   }, {
+    query: t.Object({
+      limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
+      cursor: t.Optional(t.String())
+    }),
     detail: {
       tags: ["Categories"],
       summary: "Get all categories",
-      description: "Retrieve a list of all film categories"
+      description: "Retrieve a paginated list of film categories using cursor-based pagination (id + timestamp)"
     }
   })
 
@@ -24,13 +63,13 @@ export const categoriesRoutes = new Elysia({ prefix: "/categories", tags: ["Cate
         .select()
         .from(category)
         .where(eq(category.categoryId, id))
-        .get();
+        ;
 
-      if (!result) {
+      if (!result || result.length === 0) {
         throw new Error("Category not found");
       }
 
-      return result;
+      return result[0];
     },
     {
       params: t.Object({
@@ -55,9 +94,10 @@ export const categoriesRoutes = new Elysia({ prefix: "/categories", tags: ["Cate
           lastUpdate: new Date().toISOString(),
         })
         .returning()
-        .get();
+        ;
+        ;
 
-      return result;
+      return result[0];
     },
     {
       body: t.Object({
@@ -83,13 +123,14 @@ export const categoriesRoutes = new Elysia({ prefix: "/categories", tags: ["Cate
         })
         .where(eq(category.categoryId, id))
         .returning()
-        .get();
+        ;
+        ;
 
-      if (!result) {
+      if (!result || result.length === 0) {
         throw new Error("Category not found");
       }
 
-      return result;
+      return result[0];
     },
     {
       params: t.Object({
@@ -114,9 +155,10 @@ export const categoriesRoutes = new Elysia({ prefix: "/categories", tags: ["Cate
         .delete(category)
         .where(eq(category.categoryId, id))
         .returning()
-        .get();
+        ;
+        ;
 
-      if (!result) {
+      if (!result || result.length === 0) {
         throw new Error("Category not found");
       }
 

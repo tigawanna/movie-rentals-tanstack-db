@@ -1,18 +1,57 @@
 import { Elysia, t } from "elysia";
 import { db } from "../db/index.js";
 import { film } from "../db/schema.js";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 export const filmsRoutes = new Elysia({ prefix: "/films", tags: ["Films"] })
-  // Get all films
-  .get("/", async () => {
-    const films = await db.select().from(film).all();
-    return films;
+  // Get all films with cursor-based pagination
+  .get("/", async ({ query }) => {
+    const limit = query.limit || 50;
+    const cursor = query.cursor;
+
+    let films;
+    
+    if (cursor) {
+      // Decode cursor (format: "id:timestamp")
+      const [cursorId, cursorTimestamp] = cursor.split(':');
+      
+      films = await db
+        .select()
+        .from(film)
+        .where(
+          sql`(${film.lastUpdate}, ${film.filmId}) > (${cursorTimestamp}, ${Number(cursorId)})`
+        )
+        .orderBy(film.lastUpdate, film.filmId)
+        .limit(limit)
+        ;
+    } else {
+      films = await db
+        .select()
+        .from(film)
+        .orderBy(film.lastUpdate, film.filmId)
+        .limit(limit)
+        ;
+    }
+
+    // Generate next cursor from last item
+    const nextCursor = films.length === limit && films.length > 0
+      ? `${films[films.length - 1].filmId}:${films[films.length - 1].lastUpdate}`
+      : null;
+
+    return {
+      data: films,
+      nextCursor,
+      hasMore: films.length === limit
+    };
   }, {
+    query: t.Object({
+      limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
+      cursor: t.Optional(t.String())
+    }),
     detail: {
       tags: ["Films"],
       summary: "Get all films",
-      description: "Retrieve a list of all films in the database"
+      description: "Retrieve a paginated list of films using cursor-based pagination (id + timestamp)"
     }
   })
 
@@ -24,13 +63,13 @@ export const filmsRoutes = new Elysia({ prefix: "/films", tags: ["Films"] })
         .select()
         .from(film)
         .where(eq(film.filmId, id))
-        .get();
+        ;
 
-      if (!result) {
+      if (!result || result.length === 0) {
         throw new Error("Film not found");
       }
 
-      return result;
+      return result[0];
     },
     {
       params: t.Object({
@@ -55,9 +94,10 @@ export const filmsRoutes = new Elysia({ prefix: "/films", tags: ["Films"] })
           lastUpdate: new Date().toISOString(),
         })
         .returning()
-        .get();
+        ;
+        ;
 
-      return result;
+      return result[0];
     },
     {
       body: t.Object({
@@ -92,13 +132,14 @@ export const filmsRoutes = new Elysia({ prefix: "/films", tags: ["Films"] })
         })
         .where(eq(film.filmId, id))
         .returning()
-        .get();
+        ;
+        ;
 
-      if (!result) {
+      if (!result || result.length === 0) {
         throw new Error("Film not found");
       }
 
-      return result;
+      return result[0];
     },
     {
       params: t.Object({
@@ -132,9 +173,10 @@ export const filmsRoutes = new Elysia({ prefix: "/films", tags: ["Films"] })
         .delete(film)
         .where(eq(film.filmId, id))
         .returning()
-        .get();
+        ;
+        ;
 
-      if (!result) {
+      if (!result || result.length === 0) {
         throw new Error("Film not found");
       }
 

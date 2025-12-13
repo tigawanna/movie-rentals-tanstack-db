@@ -1,18 +1,57 @@
 import { Elysia, t } from "elysia";
 import { db } from "../db/index.js";
 import { filmCategory } from "../db/schema.js";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 export const filmCategoriesRoutes = new Elysia({ prefix: "/film-categories", tags: ["Film-Category Relationships"] })
-  // Get all film-category relationships
-  .get("/", async () => {
-    const filmCategories = await db.select().from(filmCategory).all();
-    return filmCategories;
+  // Get all film-category relationships with cursor-based pagination
+  .get("/", async ({ query }) => {
+    const limit = query.limit || 50;
+    const cursor = query.cursor;
+
+    let filmCategories;
+    
+    if (cursor) {
+      // Decode cursor (format: "filmId:categoryId:timestamp")
+      const [cursorFilmId, cursorCategoryId, cursorTimestamp] = cursor.split(':');
+      
+      filmCategories = await db
+        .select()
+        .from(filmCategory)
+        .where(
+          sql`(${filmCategory.lastUpdate}, ${filmCategory.filmId}, ${filmCategory.categoryId}) > (${cursorTimestamp}, ${Number(cursorFilmId)}, ${Number(cursorCategoryId)})`
+        )
+        .orderBy(filmCategory.lastUpdate, filmCategory.filmId, filmCategory.categoryId)
+        .limit(limit)
+        ;
+    } else {
+      filmCategories = await db
+        .select()
+        .from(filmCategory)
+        .orderBy(filmCategory.lastUpdate, filmCategory.filmId, filmCategory.categoryId)
+        .limit(limit)
+        ;
+    }
+
+    // Generate next cursor from last item
+    const nextCursor = filmCategories.length === limit && filmCategories.length > 0
+      ? `${filmCategories[filmCategories.length - 1].filmId}:${filmCategories[filmCategories.length - 1].categoryId}:${filmCategories[filmCategories.length - 1].lastUpdate}`
+      : null;
+
+    return {
+      data: filmCategories,
+      nextCursor,
+      hasMore: filmCategories.length === limit
+    };
   }, {
+    query: t.Object({
+      limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
+      cursor: t.Optional(t.String())
+    }),
     detail: {
       tags: ["Film-Category Relationships"],
       summary: "Get all film-category relationships",
-      description: "Retrieve all film-category associations in the database"
+      description: "Retrieve a paginated list of film-category associations using cursor-based pagination (filmId + categoryId + timestamp)"
     }
   })
 
@@ -24,7 +63,7 @@ export const filmCategoriesRoutes = new Elysia({ prefix: "/film-categories", tag
         .select()
         .from(filmCategory)
         .where(eq(filmCategory.filmId, filmId))
-        .all();
+        ;
       return categories;
     },
     {
@@ -47,7 +86,7 @@ export const filmCategoriesRoutes = new Elysia({ prefix: "/film-categories", tag
         .select()
         .from(filmCategory)
         .where(eq(filmCategory.categoryId, categoryId))
-        .all();
+        ;
       return films;
     },
     {
@@ -74,9 +113,10 @@ export const filmCategoriesRoutes = new Elysia({ prefix: "/film-categories", tag
           lastUpdate: new Date().toISOString(),
         })
         .returning()
-        .get();
+        ;
+        ;
 
-      return result;
+      return result[0];
     },
     {
       body: t.Object({
@@ -104,9 +144,10 @@ export const filmCategoriesRoutes = new Elysia({ prefix: "/film-categories", tag
           )
         )
         .returning()
-        .get();
+        ;
+        ;
 
-      if (!result) {
+      if (!result || result.length === 0) {
         throw new Error("Film-Category relationship not found");
       }
 
