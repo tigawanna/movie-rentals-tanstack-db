@@ -31,3 +31,6 @@ const app = new Elysia({ adapter: node() })
   .listen(5000, ({ url }) => {
     console.log(`🦊 Elysia is running at ${url}`);
   });
+
+// Export the app type for Eden Treaty
+export type App = typeof app;
