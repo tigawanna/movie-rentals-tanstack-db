@@ -4,4 +4,5 @@ import type { RegisteredRouter } from "@tanstack/react-router";
 export type AppRouter = RegisteredRouter;
 
 // Helper type to get all valid route paths
-export type ValidRoutes = RegisteredRouter['routesByPath'][keyof RegisteredRouter['routesByPath']]['fullPath'];
+export type ValidRoutes =
+  RegisteredRouter["routesByPath"][keyof RegisteredRouter["routesByPath"]]["fullPath"];

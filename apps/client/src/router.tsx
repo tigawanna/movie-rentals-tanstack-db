@@ -19,13 +19,22 @@ export const getRouter = () => {
     defaultViewTransition: true,
     defaultPendingComponent: () => <RouterPendingComponent />,
     defaultNotFoundComponent: () => <RouterNotFoundComponent />,
-    defaultErrorComponent: ({ error }) => <RouterErrorComponent error={error} />,
+    defaultErrorComponent: ({ error }) => (
+      <RouterErrorComponent error={error} />
+    ),
     Wrap: (props: { children: React.ReactNode }) => {
-      return <TanstackQuery.Provider {...rqContext}>{props.children}</TanstackQuery.Provider>;
+      return (
+        <TanstackQuery.Provider {...rqContext}>
+          {props.children}
+        </TanstackQuery.Provider>
+      );
     },
   });
 
-  setupRouterSsrQueryIntegration({ router, queryClient: rqContext.queryClient });
+  setupRouterSsrQueryIntegration({
+    router,
+    queryClient: rqContext.queryClient,
+  });
 
   return router;
 };

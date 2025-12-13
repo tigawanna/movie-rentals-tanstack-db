@@ -5,13 +5,13 @@ import { queryClient } from "@/integrations/tanstack-query/client";
 
 export const categoriesCollection = createCollection(
   queryCollectionOptions({
-    queryKey: ['list', 'categories'] as const,
+    queryKey: ["list", "categories"] as const,
     queryFn: async () => {
       const response = await edenApi.categories.list({ limit: 100 });
-      if (response.error) throw new Error('Failed to fetch categories');
-      return response.data?.data
+      if (response.error) throw new Error("Failed to fetch categories");
+      return response.data?.data;
     },
     queryClient,
     getKey: (item) => item.categoryId,
-  })
+  }),
 );

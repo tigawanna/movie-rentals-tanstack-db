@@ -7,11 +7,13 @@ export const queryKeyPrefixes = {
   list: "list",
 } as const;
 
-type QueryKey = [(typeof queryKeyPrefixes)[keyof typeof queryKeyPrefixes], ...(readonly unknown[])];
+type QueryKey = [
+  (typeof queryKeyPrefixes)[keyof typeof queryKeyPrefixes],
+  ...(readonly unknown[]),
+];
 interface MyMeta extends QueryCollectionMeta {
   invalidates?: [QueryKey[0], ...(readonly unknown[])][];
 }
-
 
 declare module "@tanstack/react-query" {
   interface Register {

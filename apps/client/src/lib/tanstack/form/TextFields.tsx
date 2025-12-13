@@ -1,9 +1,7 @@
-
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { FormFieldProps, FieldInfo } from "./components";
 import { twMerge } from "tailwind-merge";
-
 
 export interface TextFormFieldProps<T> extends FormFieldProps<T> {
   inputOptions?: React.InputHTMLAttributes<HTMLInputElement>;
@@ -18,7 +16,7 @@ export function TextFormField<T>({
 }: TextFormFieldProps<T>) {
   const inputClassname = twMerge(
     field.state.meta.errors.length > 0 ? "border-error-content" : "",
-    className
+    className,
   );
 
   return (
@@ -54,7 +52,7 @@ export function TextAreaFormField<T>({
     field.state.meta.errors
       ? "min-h-[100px] p-1 rounded-lg border-error-content"
       : "min-h-[100px] p-1 rounded-lg",
-    className
+    className,
   );
   return (
     <div className="w-full">
@@ -89,7 +87,7 @@ export function ImageURLInputField<T>({
 }: ImageURLInputFieldProps<T>) {
   const inputClassname = twMerge(
     field.state.meta.errors.length > 0 ? "border-error-content" : "",
-    className
+    className,
   );
   const value = field.state.value as string;
   return (

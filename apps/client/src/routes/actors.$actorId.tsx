@@ -1,40 +1,38 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { useLiveQuery } from '@tanstack/react-db';
-import { actorsCollection } from '@/integrations/tanstack-db/collections/actors';
-import { filmActorsCollection } from '@/integrations/tanstack-db/collections/film-actors';
-import { filmsCollection } from '@/integrations/tanstack-db/collections/films';
-import { ArrowLeft, Film } from 'lucide-react';
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useLiveQuery } from "@tanstack/react-db";
+import { actorsCollection } from "@/integrations/tanstack-db/collections/actors";
+import { filmActorsCollection } from "@/integrations/tanstack-db/collections/film-actors";
+import { filmsCollection } from "@/integrations/tanstack-db/collections/films";
+import { ArrowLeft, Film } from "lucide-react";
 
-export const Route = createFileRoute('/actors/$actorId')({ component: ActorDetail });
+export const Route = createFileRoute("/actors/$actorId")({
+  component: ActorDetail,
+});
 
 function ActorDetail() {
   const { actorId } = Route.useParams();
   const actorIdNum = parseInt(actorId, 10);
-;
-
-  const { data: actors } = useLiveQuery(
-    (q) =>
-      q.from({ actor: actorsCollection })
-        .where((row) => row.actor.actorId === actorIdNum)
-        .select((row) => row.actor),
+  const { data: actors } = useLiveQuery((q) =>
+    q
+      .from({ actor: actorsCollection })
+      .where((row) => row.actor.actorId === actorIdNum)
+      .select((row) => row.actor),
   );
 
-  const { data: filmActors } = useLiveQuery(
-    (q) =>
-      q.from({ fa: filmActorsCollection })
-        .where((row) => row.fa.actorId === actorIdNum)
-        .select((row) => row.fa)
+  const { data: filmActors } = useLiveQuery((q) =>
+    q
+      .from({ fa: filmActorsCollection })
+      .where((row) => row.fa.actorId === actorIdNum)
+      .select((row) => row.fa),
   );
 
-  const { data: films } = useLiveQuery(
-    (q) =>
-      q.from({ film: filmsCollection })
-        .select((row) => row.film)
+  const { data: films } = useLiveQuery((q) =>
+    q.from({ film: filmsCollection }).select((row) => row.film),
   );
 
   const actor = actors?.[0];
   const actorFilms = films?.filter((film) =>
-    filmActors?.some((fa) => fa.filmId === film.filmId)
+    filmActors?.some((fa) => fa.filmId === film.filmId),
   );
 
   if (!actor) {

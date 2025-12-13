@@ -1,27 +1,21 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { useLiveQuery } from '@tanstack/react-db';
-import { actorsCollection } from '@/integrations/tanstack-db/collections/actors';
-import { useState, useEffect } from 'react';
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useLiveQuery } from "@tanstack/react-db";
+import { actorsCollection } from "@/integrations/tanstack-db/collections/actors";
+import { useState, useEffect } from "react";
 
-export const Route = createFileRoute('/actors')({ component: Actors })
+export const Route = createFileRoute("/actors")({ component: Actors });
 
 function Actors() {
-
-
-  const { data: actors, isLoading } = useLiveQuery(
-    (q) => 
-      q.from({ actor: actorsCollection })
-        .select((row) => row.actor),
-
+  const { data: actors, isLoading } = useLiveQuery((q) =>
+    q.from({ actor: actorsCollection }).select((row) => row.actor),
   );
-
 
   return (
     <div className="container mx-auto p-8">
       <div className="mb-8">
         <h1 className="text-4xl font-bold mb-4">Actors</h1>
         <p className="text-muted-foreground mb-6">
-          Browse our collection of {actors?.length || '...'} talented actors.
+          Browse our collection of {actors?.length || "..."} talented actors.
           Data is synced in real-time and available offline.
         </p>
       </div>
@@ -54,7 +48,8 @@ function Actors() {
                     Actor ID: {actor.actorId}
                   </p>
                   <p className="text-xs text-muted-foreground/70 mt-2">
-                    Last updated: {new Date(actor.lastUpdate).toLocaleDateString()}
+                    Last updated:{" "}
+                    {new Date(actor.lastUpdate).toLocaleDateString()}
                   </p>
                 </Link>
               ))}
@@ -65,7 +60,7 @@ function Actors() {
 
       {!isLoading && actors && actors.length > 0 && (
         <div className="mt-8 text-center text-sm text-muted-foreground">
-          Showing {actors.length} actor{actors.length !== 1 ? 's' : ''}
+          Showing {actors.length} actor{actors.length !== 1 ? "s" : ""}
         </div>
       )}
     </div>

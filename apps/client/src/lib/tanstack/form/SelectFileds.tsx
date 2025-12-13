@@ -8,20 +8,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-export interface SelectFieldsProps<T extends Record<string,any>, K extends keyof T> extends FormFieldProps<T> {
+export interface SelectFieldsProps<
+  T extends Record<string, any>,
+  K extends keyof T,
+> extends FormFieldProps<T> {
   items: {
     label: string;
     value: T[K];
   }[];
 }
 
-export function SelectFields<T extends Record<string,any>, K extends keyof T>({
+export function SelectFields<T extends Record<string, any>, K extends keyof T>({
   items,
   field,
   fieldKey,
   fieldlabel,
 }: SelectFieldsProps<T, K>) {
-
   return (
     <Select
       name={fieldKey}
