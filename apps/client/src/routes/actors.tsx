@@ -1,13 +1,18 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useLiveQuery } from '@tanstack/react-db';
 import { actorsCollection } from '@/integrations/tanstack-db/collections/actors';
+import { useState, useEffect } from 'react';
 
 export const Route = createFileRoute('/actors')({ component: Actors })
 
 function Actors() {
-  const { data: actors, isLoading } = useLiveQuery((q) => 
-    q.from({ actor: actorsCollection })
-      .select((row) => row.actor)
+
+
+  const { data: actors, isLoading } = useLiveQuery(
+    (q) => 
+      q.from({ actor: actorsCollection })
+        .select((row) => row.actor),
+
   );
 
 

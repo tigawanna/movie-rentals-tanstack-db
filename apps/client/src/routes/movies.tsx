@@ -6,17 +6,13 @@ import { useState, useEffect } from 'react';
 export const Route = createFileRoute('/movies')({ component: Movies })
 
 function Movies() {
-  const [isClient, setIsClient] = useState(false);
 
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   const { data: films, isLoading } = useLiveQuery(
     (q) => 
       q.from({ film: filmsCollection })
         .select((row) => row.film),
-    { enabled: isClient }
+
   );
 
   return (

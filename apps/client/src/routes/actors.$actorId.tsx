@@ -10,22 +10,26 @@ export const Route = createFileRoute('/actors/$actorId')({ component: ActorDetai
 function ActorDetail() {
   const { actorId } = Route.useParams();
   const actorIdNum = parseInt(actorId, 10);
+;
 
-  const { data: actors } = useLiveQuery((q) =>
-    q.from({ actor: actorsCollection })
-      .where((row) => row.actor.actorId === actorIdNum)
-      .select((row) => row.actor)
+  const { data: actors } = useLiveQuery(
+    (q) =>
+      q.from({ actor: actorsCollection })
+        .where((row) => row.actor.actorId === actorIdNum)
+        .select((row) => row.actor),
   );
 
-  const { data: filmActors } = useLiveQuery((q) =>
-    q.from({ fa: filmActorsCollection })
-      .where((row) => row.fa.actorId === actorIdNum)
-      .select((row) => row.fa)
+  const { data: filmActors } = useLiveQuery(
+    (q) =>
+      q.from({ fa: filmActorsCollection })
+        .where((row) => row.fa.actorId === actorIdNum)
+        .select((row) => row.fa)
   );
 
-  const { data: films } = useLiveQuery((q) =>
-    q.from({ film: filmsCollection })
-      .select((row) => row.film)
+  const { data: films } = useLiveQuery(
+    (q) =>
+      q.from({ film: filmsCollection })
+        .select((row) => row.film)
   );
 
   const actor = actors?.[0];

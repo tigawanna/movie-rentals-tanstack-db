@@ -4,6 +4,7 @@ import { filmsCollection } from '@/integrations/tanstack-db/collections/films';
 import { filmActorsCollection } from '@/integrations/tanstack-db/collections/film-actors';
 import { actorsCollection } from '@/integrations/tanstack-db/collections/actors';
 import { ArrowLeft, Users, DollarSign, Calendar, Clock } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 export const Route = createFileRoute('/movies/$filmId')({ component: MovieDetail });
 
@@ -11,21 +12,24 @@ function MovieDetail() {
   const { filmId } = Route.useParams();
   const filmIdNum = parseInt(filmId, 10);
 
-  const { data: films } = useLiveQuery((q) =>
-    q.from({ film: filmsCollection })
-      .where((row) => row.film.filmId === filmIdNum)
-      .select((row) => row.film)
+  const { data: films } = useLiveQuery(
+    (q) =>
+      q.from({ film: filmsCollection })
+        .where((row) => row.film.filmId === filmIdNum)
+        .select((row) => row.film),
   );
 
-  const { data: filmActors } = useLiveQuery((q) =>
-    q.from({ fa: filmActorsCollection })
-      .where((row) => row.fa.filmId === filmIdNum)
-      .select((row) => row.fa)
+  const { data: filmActors } = useLiveQuery(
+    (q) =>
+      q.from({ fa: filmActorsCollection })
+        .where((row) => row.fa.filmId === filmIdNum)
+        .select((row) => row.fa),
   );
 
-  const { data: actors } = useLiveQuery((q) =>
-    q.from({ actor: actorsCollection })
-      .select((row) => row.actor)
+  const { data: actors } = useLiveQuery(
+    (q) =>
+      q.from({ actor: actorsCollection })
+        .select((row) => row.actor),
   );
 
   const film = films?.[0];
