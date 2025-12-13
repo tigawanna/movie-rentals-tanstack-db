@@ -12,5 +12,12 @@
     "turbo": "^2.6.3"
   },
   "packageManager": "pnpm@8.15.6",
-  "name": "with-vite"
+  "name": "movie-rentals-tanstack-db",
+  "dependencies": {
+    "@elysiajs/node": "^1.4.2",
+    "@sinclair/typebox": "^0.34.41",
+    "elysia": "^1.4.18",
+    "exact-mirror": "^0.2.5",
+    "openapi-types": "^12.1.3"
+  }
 }

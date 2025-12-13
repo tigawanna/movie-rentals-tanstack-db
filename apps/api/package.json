@@ -1,0 +1,26 @@
+{
+  "name": "api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc src/index.ts --outDir dist",
+    "start": "NODE_ENV=production node dist/index.js"
+  },
+  "dependencies": {
+    "@elysiajs/node": "^1.4.2",
+    "@sinclair/typebox": "^0.34.41",
+    "elysia": "^1.4.18",
+    "exact-mirror": "^0.2.5",
+    "openapi-types": "^12.1.3"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "^22.10.2",
+    "eslint": "^8.57.0",
+    "tsx": "^4.21.0",
+    "typescript": "5.5.4"
+  }
+}
