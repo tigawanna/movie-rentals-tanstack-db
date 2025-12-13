@@ -14,7 +14,7 @@ export function SiteIcon({ className, size = 24 }: SiteIconProps) {
       width={size}
       height={size}
       className={className}
-      fill="hsl(var(--foreground))"
+      fill="hsl(var(--primary))"
     >
       <g>
         <path
