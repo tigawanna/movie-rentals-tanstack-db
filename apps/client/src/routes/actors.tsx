@@ -30,19 +30,19 @@ function Actors() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {actors.map((item: any) => (
+              {actors.map((actor: any) => (
                 <div
-                  key={item.actor.actorId}
+                  key={actor.actorId}
                   className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow"
                 >
                   <h3 className="text-xl font-semibold mb-2">
-                    {item.actor.firstName} {item.actor.lastName}
+                    {actor.firstName} {actor.lastName}
                   </h3>
                   <p className="text-sm text-gray-500">
-                    Actor ID: {item.actor.actorId}
+                    Actor ID: {actor.actorId}
                   </p>
                   <p className="text-xs text-gray-400 mt-2">
-                    Last updated: {new Date(item.actor.lastUpdate).toLocaleDateString()}
+                    Last updated: {new Date(actor.lastUpdate).toLocaleDateString()}
                   </p>
                 </div>
               ))}
