@@ -49,7 +49,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="bg-gray-50">
+      <body className="bg-background min-h-screen flex flex-col">
         <Header />
         {children}
         <TanStackDevtools

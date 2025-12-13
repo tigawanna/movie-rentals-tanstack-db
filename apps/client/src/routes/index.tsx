@@ -4,8 +4,8 @@ export const Route = createFileRoute('/')({ component: App })
 
 function App() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
-      <h1 className="text-6xl font-bold text-white">Home Page</h1>
+    <div className="min-h-screen bg-linear-to-b from-background via-muted to-background flex items-center justify-center">
+      <h1 className="text-6xl font-bold text-foreground">Home Page</h1>
     </div>
   )
 }
