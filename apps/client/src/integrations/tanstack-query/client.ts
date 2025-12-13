@@ -1,4 +1,5 @@
 import { MutationCache, QueryClient } from "@tanstack/react-query";
+import type { QueryCollectionMeta } from "@tanstack/query-db-collection";
 
 export const queryKeyPrefixes = {
   movies: "movies",
@@ -7,17 +8,15 @@ export const queryKeyPrefixes = {
 } as const;
 
 type QueryKey = [(typeof queryKeyPrefixes)[keyof typeof queryKeyPrefixes], ...(readonly unknown[])];
-
-interface MyMeta extends Record<string, unknown> {
+interface MyMeta extends QueryCollectionMeta {
   invalidates?: [QueryKey[0], ...(readonly unknown[])][];
-  [key: string]: unknown;
 }
+
 
 declare module "@tanstack/react-query" {
   interface Register {
     queryKey: QueryKey;
     mutationKey: QueryKey;
-    queryMeta: MyMeta;
     mutationMeta: MyMeta;
   }
 }

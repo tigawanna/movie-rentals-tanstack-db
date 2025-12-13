@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from './client'
+import { TanStackDBProvider } from '../tanstack-db/provider'
 
 export function getContext() {
   return {
@@ -15,6 +16,10 @@ export function Provider({
   queryClient: QueryClient
 }) {
   return (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <TanStackDBProvider>
+        {children}
+      </TanStackDBProvider>
+    </QueryClientProvider>
   )
 }
