@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as MoviesRouteImport } from './routes/movies'
 import { Route as ActorsRouteImport } from './routes/actors'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MoviesFilmIdRouteImport } from './routes/movies.$filmId'
+import { Route as ActorsActorIdRouteImport } from './routes/actors.$actorId'
 
 const MoviesRoute = MoviesRouteImport.update({
   id: '/movies',
@@ -28,35 +30,62 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MoviesFilmIdRoute = MoviesFilmIdRouteImport.update({
+  id: '/$filmId',
+  path: '/$filmId',
+  getParentRoute: () => MoviesRoute,
+} as any)
+const ActorsActorIdRoute = ActorsActorIdRouteImport.update({
+  id: '/$actorId',
+  path: '/$actorId',
+  getParentRoute: () => ActorsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/actors': typeof ActorsRoute
-  '/movies': typeof MoviesRoute
+  '/actors': typeof ActorsRouteWithChildren
+  '/movies': typeof MoviesRouteWithChildren
+  '/actors/$actorId': typeof ActorsActorIdRoute
+  '/movies/$filmId': typeof MoviesFilmIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/actors': typeof ActorsRoute
-  '/movies': typeof MoviesRoute
+  '/actors': typeof ActorsRouteWithChildren
+  '/movies': typeof MoviesRouteWithChildren
+  '/actors/$actorId': typeof ActorsActorIdRoute
+  '/movies/$filmId': typeof MoviesFilmIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/actors': typeof ActorsRoute
-  '/movies': typeof MoviesRoute
+  '/actors': typeof ActorsRouteWithChildren
+  '/movies': typeof MoviesRouteWithChildren
+  '/actors/$actorId': typeof ActorsActorIdRoute
+  '/movies/$filmId': typeof MoviesFilmIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/actors' | '/movies'
+  fullPaths:
+    | '/'
+    | '/actors'
+    | '/movies'
+    | '/actors/$actorId'
+    | '/movies/$filmId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/actors' | '/movies'
-  id: '__root__' | '/' | '/actors' | '/movies'
+  to: '/' | '/actors' | '/movies' | '/actors/$actorId' | '/movies/$filmId'
+  id:
+    | '__root__'
+    | '/'
+    | '/actors'
+    | '/movies'
+    | '/actors/$actorId'
+    | '/movies/$filmId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ActorsRoute: typeof ActorsRoute
-  MoviesRoute: typeof MoviesRoute
+  ActorsRoute: typeof ActorsRouteWithChildren
+  MoviesRoute: typeof MoviesRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -82,13 +111,49 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/movies/$filmId': {
+      id: '/movies/$filmId'
+      path: '/$filmId'
+      fullPath: '/movies/$filmId'
+      preLoaderRoute: typeof MoviesFilmIdRouteImport
+      parentRoute: typeof MoviesRoute
+    }
+    '/actors/$actorId': {
+      id: '/actors/$actorId'
+      path: '/$actorId'
+      fullPath: '/actors/$actorId'
+      preLoaderRoute: typeof ActorsActorIdRouteImport
+      parentRoute: typeof ActorsRoute
+    }
   }
 }
 
+interface ActorsRouteChildren {
+  ActorsActorIdRoute: typeof ActorsActorIdRoute
+}
+
+const ActorsRouteChildren: ActorsRouteChildren = {
+  ActorsActorIdRoute: ActorsActorIdRoute,
+}
+
+const ActorsRouteWithChildren =
+  ActorsRoute._addFileChildren(ActorsRouteChildren)
+
+interface MoviesRouteChildren {
+  MoviesFilmIdRoute: typeof MoviesFilmIdRoute
+}
+
+const MoviesRouteChildren: MoviesRouteChildren = {
+  MoviesFilmIdRoute: MoviesFilmIdRoute,
+}
+
+const MoviesRouteWithChildren =
+  MoviesRoute._addFileChildren(MoviesRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ActorsRoute: ActorsRoute,
-  MoviesRoute: MoviesRoute,
+  ActorsRoute: ActorsRouteWithChildren,
+  MoviesRoute: MoviesRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

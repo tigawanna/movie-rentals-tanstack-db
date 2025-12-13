@@ -1,13 +1,22 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { useLiveQuery } from '@tanstack/react-db';
 import { filmsCollection } from '@/integrations/tanstack-db/collections/films';
+import { useState, useEffect } from 'react';
 
 export const Route = createFileRoute('/movies')({ component: Movies })
 
 function Movies() {
-  const { data: films, isLoading } = useLiveQuery((q) => 
-    q.from({ film: filmsCollection })
-      .select((row) => row.film)
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  const { data: films, isLoading } = useLiveQuery(
+    (q) => 
+      q.from({ film: filmsCollection })
+        .select((row) => row.film),
+    { enabled: isClient }
   );
 
   return (
@@ -35,9 +44,11 @@ function Movies() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {films.map((film: any) => (
-                <div
+                <Link
                   key={film.filmId}
-                  className="bg-card text-card-foreground rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow border border-border"
+                  to="/movies/$filmId"
+                  params={{ filmId: film.filmId.toString() }}
+                  className="bg-card text-card-foreground rounded-lg shadow-md p-6 hover:shadow-lg transition-all border border-border hover:border-primary cursor-pointer block"
                 >
                   <h3 className="text-xl font-semibold mb-2 line-clamp-1">
                     {film.title}
@@ -72,7 +83,7 @@ function Movies() {
                     <span>Rental: ${film.rentalRate}</span>
                     <span>{film.rentalDuration} days</span>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}

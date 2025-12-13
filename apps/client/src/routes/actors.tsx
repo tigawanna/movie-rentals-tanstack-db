@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { useLiveQuery } from '@tanstack/react-db';
 import { actorsCollection } from '@/integrations/tanstack-db/collections/actors';
 
@@ -36,9 +36,11 @@ function Actors() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {actors.map((actor: any) => (
-                <div
+                <Link
                   key={actor.actorId}
-                  className="bg-card text-card-foreground rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow border border-border"
+                  to="/actors/$actorId"
+                  params={{ actorId: actor.actorId.toString() }}
+                  className="bg-card text-card-foreground rounded-lg shadow-md p-6 hover:shadow-lg transition-all border border-border hover:border-primary cursor-pointer block"
                 >
                   <h3 className="text-xl font-semibold mb-2">
                     {actor.firstName} {actor.lastName}
@@ -49,7 +51,7 @@ function Actors() {
                   <p className="text-xs text-muted-foreground/70 mt-2">
                     Last updated: {new Date(actor.lastUpdate).toLocaleDateString()}
                   </p>
-                </div>
+                </Link>
               ))}
             </div>
           )}
